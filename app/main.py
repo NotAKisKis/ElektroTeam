@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.database import init_db, get_connection
 from app.schemas import ProductCreate
+from app.routes import categories
 
 #жизнь проги от запуска до смерти
 @asynccontextmanager
@@ -20,6 +21,10 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Content-Type"],
 )
+
+
+# импорты роутеров
+app.include_router(categories.router)
 
 
 #статус
@@ -65,17 +70,7 @@ def product_by_id(id: int):
 
     return dict(row)
 
-#список категорий
-@app.get("/api/categories")
-def get_categories():
-    con = get_connection()
-    try:
-        rows = con.execute(
-            "SELECT * FROM categories"
-        ).fetchall()
-        return [dict(row) for row in rows]
-    finally:
-        con.close()
+
 
 
 #добавляем продукты
