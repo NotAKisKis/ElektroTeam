@@ -1,16 +1,9 @@
 from fastapi import APIRouter
-from app.database import get_connection
+from app.repositories.categories import get_all_categories
 
 router = APIRouter()
 
 #список категорий
 @router.get("/api/categories")
 def get_categories():
-    con = get_connection()
-    try:
-        rows = con.execute(
-            "SELECT * FROM categories"
-        ).fetchall()
-        return [dict(row) for row in rows]
-    finally:
-        con.close()
+    return get_all_categories()

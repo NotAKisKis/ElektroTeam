@@ -1,35 +1,21 @@
 from fastapi import APIRouter, HTTPException
 from app.database import get_connection
 from app.schemas import ProductCreate
-
+from app.repositories import products as products_repository
 
 router = APIRouter()
 
 # получение всех продуктов
 @router.get("/api/products")
-def products_by_id():
-    con = get_connection()
-    try:
-        rows = con.execute("SELECT * FROM products").fetchall()
-        products = [dict(row) for row in rows]
-    finally:
-        con.close()
-    return products
+def get_products():
+    return products_repository.get_all_products()
 
 
 
 # получение определённого продукта
 @router.get("/api/products/{id}")
-def product_by_id(id: int):
-    con = get_connection()
-
-    try:
-        row = con.execute(
-            "SELECT * FROM products WHERE id = ?", (id,)
-        ).fetchone()
-    
-    finally:
-        con.close()
+def get_product_by_id(id: int):
+    row = products_repository.get_product_by_id(id)
 
     if row is None:
         raise HTTPException(
@@ -38,7 +24,7 @@ def product_by_id(id: int):
         )
 
 
-    return dict(row)
+    return row
 
 
 
