@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from app.database import get_connection
 from app.schemas import ProductCreate
 from app.repositories import products as products_repository
+from app.repositories.categories import category_exists
 
 router = APIRouter()
 
@@ -35,12 +36,7 @@ def create_product(product: ProductCreate):
     con = get_connection()
 
     try:
-        category = con.execute(
-            "SELECT id FROM categories WHERE id = ?",
-            (product.category_id,)
-        ).fetchone()
-
-        if category is None:
+        if not category_exists(con, product.category_id):
             raise HTTPException(
                 status_code=422,
                 detail="Category not found"
@@ -87,12 +83,7 @@ def update_product(id: int, product: ProductCreate):
     con = get_connection()
 
     try:
-        category = con.execute(
-            "SELECT id FROM categories WHERE id = ?",
-            (product.category_id,)
-        ).fetchone()
-
-        if category is None:
+        if not category_exists(con, product.category_id):
             raise HTTPException(
                 status_code=422,
                 detail="Category not found"

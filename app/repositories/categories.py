@@ -10,3 +10,11 @@ def get_all_categories():
         return [dict(row) for row in rows]
     finally:
         con.close()
+
+def category_exists(con, category_id: int) -> bool:
+    row = con.execute(
+        "SELECT id FROM categories WHERE id = ?",
+        (category_id,)
+    ).fetchone()
+
+    return row is not None

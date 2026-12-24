@@ -25,3 +25,12 @@ def get_product_by_id(product_id: int):
     
     finally:
         con.close()
+
+
+def category_exists(con, category_id: int) -> bool:
+    row = con.execute(
+        "SELECT id FROM categories WHERE id = ?",
+        (category_id,)
+    ).fetchone()
+
+    return row is not None
