@@ -1,36 +1,80 @@
-from app.database import get_connection
+from sqlite3 import Connection
 
-def get_all_products():
+from app.database import get_connection
+from app.schemas import ProductCreate
+
+
+def get_all_products() -> list[dict]:
     con = get_connection()
     try:
         rows = con.execute("SELECT * FROM products").fetchall()
-        products = [dict(row) for row in rows]
-    finally:
-        con.close()
-    return products
-
-
-def get_product_by_id(product_id: int):
-    con = get_connection()
-    
-    try:
-        row = con.execute(
-            "SELECT * FROM products WHERE id = ?", (product_id,)
-        ).fetchone()
-
-        if row is None:
-            return None
-
-        return dict(row)
-    
+        return [dict(row) for row in rows]
     finally:
         con.close()
 
 
-def category_exists(con, category_id: int) -> bool:
+def find_product_by_id(con: Connection, product_id: int) -> dict | None:
     row = con.execute(
-        "SELECT id FROM categories WHERE id = ?",
-        (category_id,)
+        "SELECT * FROM products WHERE id = ?", (product_id,)
     ).fetchone()
+    return dict(row) if row is not None else None
 
-    return row is not None
+
+def get_product_by_id(product_id: int) -> dict | None:
+    con = get_connection()
+    try:
+        return find_product_by_id(con, product_id)
+    finally:
+        con.close()
+
+
+def product_values(product: ProductCreate) -> tuple:
+    return (
+        product.name,
+        product.description,
+        product.price_grosz,
+        product.stock,
+        product.category_id,
+        product.discount_type,
+        product.discount_value,
+        product.image_url,
+    )
+
+
+def insert_product(con: Connection, product: ProductCreate) -> int:
+    cursor = con.execute(
+        """
+        INSERT INTO products (
+            name, description, price_grosz, stock,
+            category_id, discount_type, discount_value, image_url
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        product_values(product),
+    )
+    if cursor.lastrowid is None:
+        raise RuntimeError("Product ID was not generated")
+    return cursor.lastrowid
+
+
+def update_product(
+    con: Connection, product_id: int, product: ProductCreate
+) -> bool:
+    cursor = con.execute(
+        """
+        UPDATE products
+        SET name = ?, description = ?, price_grosz = ?, stock = ?,
+            category_id = ?, discount_type = ?, discount_value = ?,
+            image_url = ?
+        WHERE id = ?
+        """,
+        (*product_values(product), product_id),
+    )
+    return cursor.rowcount > 0
+
+
+def delete_product(con: Connection, product_id: int) -> bool:
+    cursor = con.execute(
+        "DELETE FROM products WHERE id = ?", (product_id,)
+    )
+    return cursor.rowcount > 0

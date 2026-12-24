@@ -1,157 +1,46 @@
-from fastapi import APIRouter, HTTPException
-from app.database import get_connection
+from fastapi import APIRouter, HTTPException, Response
+
 from app.schemas import ProductCreate
-from app.repositories import products as products_repository
-from app.repositories.categories import category_exists
+from app.services import products as service
 
 router = APIRouter()
 
-# получение всех продуктов
+
 @router.get("/api/products")
 def get_products():
-    return products_repository.get_all_products()
+    return service.get_products()
 
 
-
-# получение определённого продукта
 @router.get("/api/products/{id}")
 def get_product_by_id(id: int):
-    row = products_repository.get_product_by_id(id)
-
-    if row is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Product not found"
-        )
+    try:
+        return service.get_product(id)
+    except service.ProductNotFoundError as exc:
+        raise HTTPException(404, "Product not found") from exc
 
 
-    return row
-
-
-
-
-# добавляем продукты
 @router.post("/api/products", status_code=201)
 def create_product(product: ProductCreate):
-    con = get_connection()
-
     try:
-        if not category_exists(con, product.category_id):
-            raise HTTPException(
-                status_code=422,
-                detail="Category not found"
-            )
-
-        cursor = con.execute(
-            """
-            INSERT INTO products (
-                name, description, price_grosz, stock,
-                category_id, discount_type, discount_value, image_url
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                product.name,
-                product.description,
-                product.price_grosz,
-                product.stock,
-                product.category_id,
-                product.discount_type,
-                product.discount_value,
-                product.image_url
-            )
-        )
-
-        con.commit()
-
-        row = con.execute(
-            "SELECT * FROM products WHERE id = ?",
-            (cursor.lastrowid,)
-        ).fetchone()
-
-        return dict(row)
-
-    finally:
-        con.close()
-
-
-# меняем продукты
+        return service.create_product(product)
+    except service.CategoryNotFoundError as exc:
+        raise HTTPException(422, "Category not found") from exc
 
 
 @router.put("/api/products/{id}")
 def update_product(id: int, product: ProductCreate):
-    con = get_connection()
-
     try:
-        if not category_exists(con, product.category_id):
-            raise HTTPException(
-                status_code=422,
-                detail="Category not found"
-            )
-
-        cursor = con.execute(
-            """
-            UPDATE products
-            SET name = ?,
-                description = ?,
-                price_grosz = ?,
-                stock = ?,
-                category_id = ?,
-                discount_type = ?,
-                discount_value = ?,
-                image_url = ?
-            WHERE id = ?
-            """,
-            (
-                product.name,
-                product.description,
-                product.price_grosz,
-                product.stock,
-                product.category_id,
-                product.discount_type,
-                product.discount_value,
-                product.image_url,
-                id
-            )
-        )
-
-        if cursor.rowcount == 0:
-            raise HTTPException(
-                status_code=404,
-                detail="Product not found"
-            )
-
-        con.commit()
-
-        row = con.execute(
-            "SELECT * FROM products WHERE id = ?",
-            (id,)
-        ).fetchone()
-
-        return dict(row)
-
-    finally:
-        con.close()
+        return service.update_product(id, product)
+    except service.CategoryNotFoundError as exc:
+        raise HTTPException(422, "Category not found") from exc
+    except service.ProductNotFoundError as exc:
+        raise HTTPException(404, "Product not found") from exc
 
 
-# удаление продукта
 @router.delete("/api/products/{id}", status_code=204)
 def delete_product(id: int):
-    con = get_connection()
-
     try:
-        cursor = con.execute(
-            "DELETE FROM products WHERE id = ?",
-            (id,)
-        )
-
-        if cursor.rowcount == 0:
-            raise HTTPException(
-                status_code=404,
-                detail="Product not found"
-            )
-
-        con.commit()
-
-    finally:
-        con.close()
+        service.delete_product(id)
+    except service.ProductNotFoundError as exc:
+        raise HTTPException(404, "Product not found") from exc
+    return Response(status_code=204)
