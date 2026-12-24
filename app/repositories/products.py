@@ -7,7 +7,7 @@ from app.schemas import ProductCreate
 def get_all_products() -> list[dict]:
     con = get_connection()
     try:
-        rows = con.execute("SELECT * FROM products").fetchall()
+        rows = con.execute("SELECT * FROM products WHERE archived = 0").fetchall()
         return [dict(row) for row in rows]
     finally:
         con.close()
@@ -15,7 +15,7 @@ def get_all_products() -> list[dict]:
 
 def find_product_by_id(con: Connection, product_id: int) -> dict | None:
     row = con.execute(
-        "SELECT * FROM products WHERE id = ?", (product_id,)
+        "SELECT * FROM products WHERE id = ? AND archived = 0", (product_id,)
     ).fetchone()
     return dict(row) if row is not None else None
 
@@ -66,7 +66,7 @@ def update_product(
         SET name = ?, description = ?, price_grosz = ?, stock = ?,
             category_id = ?, discount_type = ?, discount_value = ?,
             image_url = ?
-        WHERE id = ?
+        WHERE id = ? AND archived = 0
         """,
         (*product_values(product), product_id),
     )
@@ -75,6 +75,22 @@ def update_product(
 
 def delete_product(con: Connection, product_id: int) -> bool:
     cursor = con.execute(
-        "DELETE FROM products WHERE id = ?", (product_id,)
+        "UPDATE products SET archived = 1 WHERE id = ? AND archived = 0", (product_id,)
+    )
+    return cursor.rowcount > 0
+
+def get_archived_products() -> list[dict]:
+    con = get_connection()
+    try:
+        rows = con.execute("SELECT * FROM products WHERE archived = 1").fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        con.close()
+
+
+def restore_product(con: Connection, product_id: int) -> bool:
+    cursor = con.execute(
+        "UPDATE products SET archived = 0 WHERE id = ? AND archived = 1",
+        (product_id,),
     )
     return cursor.rowcount > 0

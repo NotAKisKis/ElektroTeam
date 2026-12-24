@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS products (
     image_url TEXT
         CHECK (length(trim(image_url)) BETWEEN 1 AND 2048),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
 
     FOREIGN KEY (category_id)
         REFERENCES categories(id)
@@ -42,3 +43,19 @@ CREATE TABLE IF NOT EXISTS products (
             AND discount_value <= price_grosz)
     )
 ) STRICT;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    is_staff INTEGER NOT NULL DEFAULT 0 CHECK (is_staff IN (0, 1))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    csrf_token TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);

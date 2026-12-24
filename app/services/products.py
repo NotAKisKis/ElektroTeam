@@ -73,3 +73,14 @@ def delete_product(product_id: int) -> None:
     with write_transaction() as con:
         if not repository.delete_product(con, product_id):
             raise ProductNotFoundError
+
+
+def get_archived_products() -> list[dict]:
+    return [with_final_price(row) for row in repository.get_archived_products()]
+
+
+def restore_product(product_id: int) -> dict:
+    with write_transaction() as con:
+        if not repository.restore_product(con, product_id):
+            raise ProductNotFoundError
+        return _read_written_product(con, product_id)
