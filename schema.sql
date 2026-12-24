@@ -59,3 +59,27 @@ CREATE TABLE IF NOT EXISTS sessions (
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY,
+    request_id TEXT NOT NULL UNIQUE,
+    request_hash TEXT NOT NULL,
+    contact_name TEXT NOT NULL,
+    contact_email TEXT NOT NULL,
+    address TEXT NOT NULL,
+    total_grosz INTEGER NOT NULL CHECK (total_grosz >= 0),
+    status TEXT NOT NULL DEFAULT 'new'
+        CHECK (status IN ('new', 'processing', 'shipped', 'completed', 'cancelled')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS order_items (
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+    product_name TEXT NOT NULL,
+    unit_price_grosz INTEGER NOT NULL CHECK (unit_price_grosz >= 0),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    PRIMARY KEY (order_id, product_id)
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS orders_status ON orders(status);
