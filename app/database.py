@@ -26,6 +26,9 @@ def init_db():
                 "ALTER TABLE products ADD COLUMN archived INTEGER "
                 "NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))"
             )
+        order_columns = connection.execute("PRAGMA table_info(orders)").fetchall()
+        if not any(column["name"] == "completed_at" for column in order_columns):
+            connection.execute("ALTER TABLE orders ADD COLUMN completed_at TEXT")
         connection.commit()
     finally:
         connection.close()

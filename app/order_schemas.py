@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -50,3 +50,9 @@ class OrderReceipt(BaseModel):
     order_id: int
     status: str
     total_grosz: int
+
+OrderStatus = Literal["new", "processing", "shipped", "completed", "cancelled"]
+
+
+class OrderStatusUpdate(InputModel):
+    status: OrderStatus

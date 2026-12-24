@@ -70,7 +70,8 @@ CREATE TABLE IF NOT EXISTS orders (
     total_grosz INTEGER NOT NULL CHECK (total_grosz >= 0),
     status TEXT NOT NULL DEFAULT 'new'
         CHECK (status IN ('new', 'processing', 'shipped', 'completed', 'cancelled')),
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at TEXT
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS order_items (
