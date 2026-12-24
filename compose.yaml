@@ -1,0 +1,90 @@
+x-app: &app
+  build: .
+  image: elektro-manager-local
+  restart: unless-stopped
+
+x-rabbit-env: &rabbit-env
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: ${RABBITMQ_USER:-elektro}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set a local RabbitMQ password}
+
+services:
+  backend:
+    <<: *app
+    environment:
+      ELEKTRO_DB_PATH: /data/shop.sqlite3
+      STATISTICS_URL: http://statistics-api:8001
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - shop-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  frontend:
+    <<: *app
+    working_dir: /app/frontend/catalog-frontend
+    command: ["python", "-m", "flask", "--app", "app", "run", "--host", "0.0.0.0", "--port", "5000"]
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-elektro}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set a local RabbitMQ password}
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  publisher:
+    <<: *app
+    command: ["python", "-m", "app.publisher"]
+    environment:
+      <<: *rabbit-env
+      ELEKTRO_DB_PATH: /data/shop.sqlite3
+    volumes:
+      - shop-data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  statistics-worker:
+    <<: *app
+    command: ["python", "-m", "statistics_service.worker"]
+    environment:
+      <<: *rabbit-env
+      ELEKTRO_STATISTICS_DB_PATH: /data/statistics.sqlite3
+    volumes:
+      - statistics-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  statistics-api:
+    <<: *app
+    command: ["python", "-m", "uvicorn", "statistics_service.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      ELEKTRO_STATISTICS_DB_PATH: /data/statistics.sqlite3
+    volumes:
+      - statistics-data:/data
+
+volumes:
+  shop-data:
+  statistics-data:
+  rabbit-data:

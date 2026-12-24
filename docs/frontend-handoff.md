@@ -19,8 +19,8 @@ These tasks are not marked done until Oleksii implements and verifies them.
 | T09 | Admin orders list, statuses/filter, empty/loading/error/session states; GET /api/admin/orders. |
 | T10 | Order detail including contact, address, price/name snapshots, quantities and totals; GET /api/admin/orders/{id}. |
 | T11 | PATCH /api/admin/orders/{id}; allowed_statuses drives action buttons; confirm cancellation, refresh order/list/stock, handle 409. |
-| T12 | Pending: run via Compose; check ordinary checkout while statistics worker stopped; design statistics error/empty states. |
-| T13 | Pending: connect GET /api/admin/statistics for completed_count and revenue_grosz; distinguish zero from unavailable. |
+| T12 | Run Compose with Vitalii using statistics-api.md. Verify normal checkout with worker stopped, queue growth and recovery; show loading/empty/error states. |
+| T13 | Connect GET /api/admin/statistics (staff cookie, credentials include) for completed_count and revenue_grosz/100 PLN; display 200 zero separately from 503, handle 401/403, refresh manually and after completion. Eventual update, not instant. |
 | T14 | Pending: complete demo from clean copy, integration tests, bug fixes, PR references and screenshots. |
 | T15 | Pending: verify final launch instructions, authorship, contribution description, release and AI disclosure with Vitalii. |
 

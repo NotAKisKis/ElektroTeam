@@ -84,3 +84,10 @@ CREATE TABLE IF NOT EXISTS order_items (
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS orders_status ON orders(status);
+
+CREATE TABLE IF NOT EXISTS order_events (
+    order_id INTEGER PRIMARY KEY REFERENCES orders(id) ON DELETE RESTRICT,
+    completed_at TEXT NOT NULL,
+    total_grosz INTEGER NOT NULL CHECK (total_grosz >= 0),
+    published_at TEXT
+) STRICT;

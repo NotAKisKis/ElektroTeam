@@ -2,6 +2,7 @@ from sqlite3 import Connection
 
 from app.database import get_connection
 from app.repositories import orders as repository
+from app.events import record_completion
 from app.services.products import write_transaction
 
 TRANSITIONS = {
@@ -71,6 +72,9 @@ def change_status(order_id: int, new_status: str) -> dict:
 
         if not repository.update_status(con, order_id, old_status, new_status):
             raise OrderConflict("status_changed")
+
+        if new_status == "completed":
+            record_completion(con, order_id)
 
         if new_status == "cancelled":
             for item in repository.get_order_items(con, order_id):
