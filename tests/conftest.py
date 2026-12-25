@@ -7,10 +7,11 @@ from fastapi.testclient import TestClient
 
 from app import database
 from app.main import app
+from app.services.auth import create_user
 
 
 @pytest.fixture
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def guest_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
     root = Path(database.__file__).resolve().parent.parent
@@ -20,6 +21,18 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def client(guest_client):
+    create_user("staff", "test-only-password", is_staff=True)
+    response = guest_client.post(
+        "/api/auth/login",
+        json={"username": "staff", "password": "test-only-password"},
+    )
+    assert response.status_code == 200
+    guest_client.headers["X-CSRF-Token"] = response.json()["csrf_token"]
+    return guest_client
 
 
 @pytest.fixture
