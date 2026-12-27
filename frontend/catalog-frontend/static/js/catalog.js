@@ -22,8 +22,8 @@
           <div class="card-body">
             <h2 class="card-title">${escapeHtml(p.name)}</h2>
             <p class="card-meta">${escapeHtml(p.category_name || "")}</p>
-            <p class="card-price">${formatPrice(p.price_grosz)}</p>
-            ${p.stock > 0 ? "" : '<p class="card-flag">Out of stock</p>'}
+            <p class="card-price">${priceHtml(p)}</p>
+            ${p.stock > 0 ? "" : '<p class="card-flag">Niedostępny</p>'}
           </div>
         </a>
       </li>`;
