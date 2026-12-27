@@ -2,6 +2,7 @@
   const grid = document.getElementById("grid");
   const status = document.getElementById("status");
   const search = document.getElementById("search");
+  const sortSelect = document.getElementById("sort");
   const chips = document.getElementById("chips");
   let products = [];
   let activeCategory = new URLSearchParams(location.search).get("category") || "";
@@ -42,6 +43,12 @@
       (!activeCategory || p.category_name === activeCategory) &&
       (!q || p.name.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q))
     );
+
+    const sort = sortSelect.value;
+    if (sort === "price-asc") list.sort((a, b) => a.final_price_grosz - b.final_price_grosz);
+    if (sort === "price-desc") list.sort((a, b) => b.final_price_grosz - a.final_price_grosz);
+    if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "pl"));
+
     grid.innerHTML = list.map(cardHtml).join("");
     setStatus(list.length ? "" : "No products match. Clear the search or pick another category.");
   }
@@ -54,6 +61,7 @@
     render();
   });
   search.addEventListener("input", render);
+  sortSelect.addEventListener("change", render);
   if (location.hash === "#search") search.focus();
 
   setStatus("Loading products…");
