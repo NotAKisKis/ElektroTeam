@@ -13,6 +13,16 @@
       <input id="search" type="search" placeholder="Name or description">
     </label>
 
+    <label class="field search-field" for="sort">
+  <span>Sort</span>
+  <select id="sort">
+    <option value="">Default</option>
+    <option value="price-asc">Price: low to high</option>
+    <option value="price-desc">Price: high to low</option>
+    <option value="name">Name: A–Z</option>
+  </select>
+</label>
+
     <div id="chips" class="chips" role="group" aria-label="Categories"></div>
 
     <p id="status" class="status" role="status" hidden></p>

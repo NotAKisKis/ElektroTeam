@@ -2,6 +2,7 @@
   const grid = document.getElementById("grid");
   const status = document.getElementById("status");
   const search = document.getElementById("search");
+  const sortSelect = document.getElementById("sort");
   const chips = document.getElementById("chips");
   let products = [];
   let activeCategory = new URLSearchParams(location.search).get("category") || "";
@@ -22,8 +23,8 @@
           <div class="card-body">
             <h2 class="card-title">${escapeHtml(p.name)}</h2>
             <p class="card-meta">${escapeHtml(p.category_name || "")}</p>
-            <p class="card-price">${formatPrice(p.price_grosz)}</p>
-            ${p.stock > 0 ? "" : '<p class="card-flag">Out of stock</p>'}
+            <p class="card-price">${priceHtml(p)}</p>
+            ${p.stock > 0 ? "" : '<p class="card-flag">Niedostępny</p>'}
           </div>
         </a>
       </li>`;
@@ -42,6 +43,12 @@
       (!activeCategory || p.category_name === activeCategory) &&
       (!q || p.name.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q))
     );
+
+    const sort = sortSelect.value;
+    if (sort === "price-asc") list.sort((a, b) => a.final_price_grosz - b.final_price_grosz);
+    if (sort === "price-desc") list.sort((a, b) => b.final_price_grosz - a.final_price_grosz);
+    if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "pl"));
+
     grid.innerHTML = list.map(cardHtml).join("");
     setStatus(list.length ? "" : "No products match. Clear the search or pick another category.");
   }
@@ -54,6 +61,7 @@
     render();
   });
   search.addEventListener("input", render);
+  sortSelect.addEventListener("change", render);
   if (location.hash === "#search") search.focus();
 
   setStatus("Loading products…");
