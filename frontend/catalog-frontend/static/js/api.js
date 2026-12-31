@@ -75,10 +75,13 @@ function notFound() {
 }
 
 // ---------- Real API (FastAPI) ----------
+let csrfToken = "";
+
 async function request(path, options = {}) {
   const res = await fetch(CONFIG.API_BASE + path, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    credentials: "include",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
   });
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status}`);

@@ -260,3 +260,7 @@ dialog::backdrop { background: rgba(40, 40, 40, 0.5); }
   width: calc(100% - 32px); height: calc(100% - 32px);
   object-fit: contain;
 }
+
+.auth { max-width: 440px; margin: 0 auto; padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.auth-title { text-align: center; color: var(--orange); }
+.auth-submit { display: block; width: 100%; background: #111; border-color: #111; color: #fff; }
