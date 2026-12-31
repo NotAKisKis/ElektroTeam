@@ -14,11 +14,11 @@
     document.title = p.name;
     document.getElementById("product-name").textContent = p.name;
     document.getElementById("product-category").textContent = p.category_name || "";
-    document.getElementById("product-price").textContent = formatPrice(p.price_grosz);
+    document.getElementById("product-price").innerHTML = priceHtml(p);
     document.getElementById("product-description").textContent = p.description || "";
 
     const stock = document.getElementById("product-stock");
-    stock.textContent = p.stock > 0 ? "In stock" : "Out of stock";
+    stock.textContent = p.stock > 0 ? "In stock" : "Niedostępny";
     stock.classList.toggle("badge-off", !(p.stock > 0));
 
     const media = document.getElementById("product-media");

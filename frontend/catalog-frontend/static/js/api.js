@@ -1,8 +1,5 @@
-// ============================================================
-// Единственное место, где фронтенд знает, откуда берутся данные.
-// Этап 1: USE_MOCK = true  (данные в браузере, БД не нужна)
-// Этап 2: USE_MOCK = false (запросы к FastAPI)
-// ============================================================
+
+
 const CONFIG = {
   USE_MOCK: false,
   API_BASE: "http://127.0.0.1:8000",
@@ -22,6 +19,12 @@ function formatPrice(value) {
     style: "currency",
     currency: CONFIG.CURRENCY,
   }).format((Number(value) || 0) / 100);
+}
+
+function priceHtml(p) {
+  const finalPrice = formatPrice(p.final_price_grosz);
+  if (p.final_price_grosz >= p.price_grosz) return finalPrice;
+  return `<s>${formatPrice(p.price_grosz)}</s> ${finalPrice}`;
 }
 
 // ---------- Mock data ----------
@@ -72,10 +75,13 @@ function notFound() {
 }
 
 // ---------- Real API (FastAPI) ----------
+let csrfToken = "";
+
 async function request(path, options = {}) {
   const res = await fetch(CONFIG.API_BASE + path, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    credentials: "include",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
   });
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status}`);
